@@ -225,6 +225,11 @@ firebase.json の hosting public も `public`。`npm run build` すると public
 
 ## 既知の罠
 
+### 🟡 定期実行ジョブは休止中（2026-11-30〜）
+X自動投稿（朝昼夜）・Xメトリクス回収・LINE記録リマインダー・LINE週次レポートの4系統は、
+[index.ts](functions/src/index.ts) の export をコメントアウトして休止している。ソースは残置。
+再開するときは index.ts の import / export を戻して `firebase deploy --only functions` する。
+
 ### 🔴 マイルストーンは記録経路ごとに発火を仕込む必要がある
 ワークアウト記録は **LINE経由（recordingFlow.ts）** と **LIFF経由（POST /api/workouts）** の2系統ある。マイルストーン達成チェックは両方で呼ばないとレポートが届かない。共通関数 `checkAndPushMilestone(userId)` を [recordingFlow.ts](functions/src/line/recordingFlow.ts) からexportしている。
 2026-06 方針転換後、マイルストーンの**中身**は「履歴JSONをLLMに丸投げ」から「コード集計+AI言語化」（[analysis.ts](functions/src/ai/analysis.ts) の `buildAnalysis`）に変更済み。トリガー（5/15/30回）と2経路発火の構造は不変。
