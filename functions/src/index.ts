@@ -14,10 +14,12 @@ import {
   Exercise,
 } from "./workout/recorder";
 import { authenticateRequest } from "./auth/verifyLiffToken";
-import { sendWeeklyReports } from "./reports/weeklyReport";
-import { sendScheduledNotifications } from "./notifications/scheduledNotifications";
-import { autoPostMorning, autoPostNoon, autoPostEvening } from "./x/autoPost";
-import { collectXMetrics, collectXMetricsScheduled, aggregateXPerformance } from "./x/metrics";
+// 定期実行ジョブは休止中（下の export 部のコメント参照）。再開時は import / export を戻す。
+// import { sendWeeklyReports } from "./reports/weeklyReport";
+// import { sendScheduledNotifications } from "./notifications/scheduledNotifications";
+// import { autoPostMorning, autoPostNoon, autoPostEvening } from "./x/autoPost";
+// import { collectXMetricsScheduled } from "./x/metrics";
+import { collectXMetrics, aggregateXPerformance } from "./x/metrics";
 import { createAndSetDefaultRichMenu } from "./line/richMenu";
 import { checkAndPushMilestone } from "./line/recordingFlow";
 import { buildAnalysisHighlights } from "./ai/analysis";
@@ -28,10 +30,19 @@ const db = admin.firestore;
 
 export { lineWebhook };
 export { stripeWebhook };
-export { sendWeeklyReports };
-export { sendScheduledNotifications };
-export { autoPostMorning, autoPostNoon, autoPostEvening };
-export { collectXMetricsScheduled };
+// 定期実行ジョブは休止中（2026-11-30〜）。
+// export を外してデプロイすると、該当 Function と Cloud Scheduler ジョブが削除され止まる。
+// 再開するときは上の import とこの export を戻して functions をデプロイする。
+// 休止対象:
+//   - sendWeeklyReports         （LINE 週次レポート・月曜8:00）
+//   - sendScheduledNotifications（LINE 記録リマインダー・毎時）
+//   - autoPostMorning/Noon/Evening（X 自動投稿・7:00/12:00/20:00）
+//   - collectXMetricsScheduled  （X メトリクス回収・3:00）
+// 手動の POST /api/admin/collect-x-metrics は api に残っており引き続き使える。
+// export { sendWeeklyReports };
+// export { sendScheduledNotifications };
+// export { autoPostMorning, autoPostNoon, autoPostEvening };
+// export { collectXMetricsScheduled };
 
 // CORS設定: LIFFアプリのオリジンのみ許可
 const ALLOWED_ORIGINS = [
